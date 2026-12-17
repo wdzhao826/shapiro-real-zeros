@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet("Core", "All")]
+    [ValidateSet("Core", "All", "Revised")]
     [string] $Mode = "All",
     [string] $LibraryRoot = "D:\ShapiroLean"
 )

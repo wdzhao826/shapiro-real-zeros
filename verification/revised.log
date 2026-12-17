@@ -1,0 +1,168 @@
+Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+def Shapiro.UniformBound : ℕ → Prop :=
+fun k =>
+  ∃ M,
+    ∀ (p : Polynomial ℂ),
+      p.Monic →
+        p.natDegree = k →
+          Shapiro.admissible p →
+            ∀ (y : ℝ → ℂ),
+              ContDiff ℝ (↑k) y →
+                y ≠ 0 → (∀ (x : ℝ), Shapiro.ode p y x = 0) → {x | y x = 0}.Finite ∧ {x | y x = 0}.ncard ≤ M
+def Shapiro.Lattice.SchmidtBound : Prop :=
+∀ (k : ℕ),
+  ∃ M,
+    ∀ (l : List ℂ),
+      l.length ≤ k →
+        Shapiro.Lattice.Nondegenerate l →
+          ∀ (u : ℤ → ℂ), u ≠ 0 → Shapiro.Lattice.factors l u = 0 → {n | u n = 0}.Finite ∧ {n | u n = 0}.ncard ≤ M
+Shapiro.Opening.pair_unperturbed (B x : ℝ) : Shapiro.Opening.pair B 0 x = 0 ↔ ∃ n, ↑n * Real.pi = B * x
+Shapiro.Opening.pair_simple {B x : ℝ} (hB : 0 < B) (hx : Shapiro.Opening.pair B 0 x = 0) :
+  deriv (Shapiro.Opening.pair B 0) x ≠ 0
+Shapiro.Opening.pair_perturbed {ε : ℝ} (hε : ε ≠ 0) (B x : ℝ) : Shapiro.Opening.pair B ε x = 0 ↔ x = 0
+Shapiro.Construction.expansion (c d B x : ℝ) :
+  Shapiro.Construction.trial c d B x =
+    ∑ i,
+      ↑(Shapiro.Construction.w c d i) * ↑(Real.exp x) ^ Shapiro.Construction.j i *
+        Shapiro.Construction.phase B x ^ Shapiro.Construction.m i
+Shapiro.Construction.cancellation (c d : ℝ) : Shapiro.Construction.Separated c d ↔ c + d = 1 ∧ d * (d - c) = 0
+Shapiro.Construction.classification (c d : ℝ) :
+  Shapiro.Construction.Separated c d ↔ c = 1 ∧ d = 0 ∨ c = 1 / 2 ∧ d = 1 / 2
+Shapiro.Construction.exponential_expansion (c d B x : ℝ) :
+  Shapiro.Construction.trial c d B x =
+    ∑ i, ↑(Shapiro.Construction.w c d i) * Complex.exp (Shapiro.Construction.root B i * ↑x)
+Shapiro.Construction.root_re (B : ℝ) (i : Fin 7) : (Shapiro.Construction.root B i).re = ↑(Shapiro.Construction.j i)
+Shapiro.Construction.root_injective {B : ℝ} (hB : 0 < B) : Function.Injective (Shapiro.Construction.root B)
+Shapiro.Construction.real_part_classification (c d B : ℝ) :
+  Set.InjOn (fun i => (Shapiro.Construction.root B i).re) {i | Shapiro.Construction.w c d i ≠ 0} ↔
+    c = 1 ∧ d = 0 ∨ c = 1 / 2 ∧ d = 1 / 2
+Shapiro.Construction.branch_sizes :
+  Shapiro.Construction.termCount 1 0 = 4 ∧ Shapiro.Construction.termCount (1 / 2) (1 / 2) = 5
+Shapiro.Construction.four_zero_iff (B x : ℝ) : Shapiro.Construction.trial 1 0 B x = 0 ↔ x = 0
+Shapiro.Construction.four_order (B : ℝ) : IsLeast {n | iteratedDeriv n (Shapiro.Construction.trial 1 0 B) 0 ≠ 0} 2
+Shapiro.Construction.many_G_zeros {c : ℝ} (hc : 0 < c) (hc' : c < 1) (N : ℕ) :
+  ∃ B,
+    0 < B ∧ ∃ z, Function.Injective z ∧ ∀ (i : Fin N), z i ∈ Shapiro.segment ∧ Shapiro.Construction.G c (↑B) (z i) = 0
+Shapiro.Construction.trial_five_eq (B : ℝ) : Shapiro.Construction.trial (1 / 2) (1 / 2) B = Shapiro.f B
+Shapiro.Construction.trial_exact_count (N : ℕ) (hN : 0 < N) :
+  have y := Shapiro.Construction.trial (1 / 2) (1 / 2) (5 * ↑N);
+  (Shapiro.zerosOn y Shapiro.segment).Finite ∧
+    (Shapiro.zerosOn y Shapiro.segment).ncard = N ∧ ∀ x ∈ Shapiro.zerosOn y Shapiro.segment, deriv y x ≠ 0
+Shapiro.formula (B x : ℝ) :
+  Shapiro.f B x =
+    Complex.exp (2 * Complex.I * ↑B * ↑x) + Complex.exp ((-1 - Complex.I * ↑B) * ↑x) +
+          1 / 2 * Complex.exp ((1 - Complex.I * ↑B) * ↑x) -
+        Complex.exp (-2 * ↑x) -
+      1 / 4 * Complex.exp (2 * ↑x)
+Shapiro.factor (B x : ℝ) : Shapiro.f B x = ↑(Shapiro.g B x) * Shapiro.multiplier B x
+Shapiro.five_term_counterexample (N : ℕ) (hN : 0 < N) :
+  have B := 5 * ↑N;
+  Shapiro.f B 0 ≠ 0 ∧
+    ContDiff ℝ (↑⊤) (Shapiro.f B) ∧
+      (∃ p,
+          p.Monic ∧
+            p.natDegree = 5 ∧ p.roots.Nodup ∧ Shapiro.admissible p ∧ ∀ (x : ℝ), Shapiro.ode p (Shapiro.f B) x = 0) ∧
+        (∀ (p : Polynomial ℂ), p ≠ 0 → (∀ (x : ℝ), Shapiro.ode p (Shapiro.f B) x = 0) → 5 ≤ p.natDegree) ∧
+          (Shapiro.zerosOn (Shapiro.f B) Shapiro.segment).Finite ∧
+            (Shapiro.zerosOn (Shapiro.f B) Shapiro.segment).ncard = N ∧
+              ∀ x ∈ Shapiro.zerosOn (Shapiro.f B) Shapiro.segment, deriv (Shapiro.f B) x ≠ 0
+Shapiro.explicit_counterexample (k N : ℕ) (hk : 5 ≤ k) (hN : 0 < N) :
+  ∃ p y z,
+    p.Monic ∧
+      p.natDegree = k ∧
+        p.roots.Nodup ∧
+          (∀ (a b : ℂ), Polynomial.eval a p = 0 → Polynomial.eval b p = 0 → a.re = b.re → a = b) ∧
+            ContDiff ℝ (↑⊤) y ∧
+              y 0 ≠ 0 ∧
+                (∀ (x : ℝ), ∑ j ∈ Finset.range (p.natDegree + 1), p.coeff j * iteratedDeriv j y x = 0) ∧
+                  Function.Injective z ∧
+                    (∀ (x : ℝ), 0 ≤ x ∧ x ≤ Real.pi / 5 ∧ y x = 0 ↔ ∃ i, z i = x) ∧ ∀ (i : Fin N), deriv y (z i) ≠ 0
+Shapiro.no_uniform_bound (k : ℕ) (hk : 5 ≤ k) : ¬Shapiro.UniformBound k
+Shapiro.shapiro_conjecture_false : ¬∀ (k : ℕ), 0 < k → Shapiro.UniformBound k
+Shapiro.rootOrder_spec {B x : ℝ} (hx : Shapiro.f B x = 0) :
+  IsLeast {n | iteratedDeriv n (Shapiro.f B) x ≠ 0} (Shapiro.rootOrder B x)
+Shapiro.interval_chain {B : ℝ} (hB : 0 < B) {J : Set ℝ} (hJ : J.OrdConnected) :
+  (Shapiro.zerosOn (Shapiro.f B) J).Finite ∧
+    B / Real.pi * Shapiro.clippedLength J - 5 / 2 ≤ ↑(Shapiro.zerosOn (Shapiro.f B) J).ncard ∧
+      (Shapiro.zerosOn (Shapiro.f B) J).ncard ≤ Shapiro.Zstar B J ∧
+        ↑(Shapiro.Zstar B J) ≤ B / Real.pi * Shapiro.clippedLength J + 5 / 2
+Shapiro.sharp_error_closed (C M : ℝ) (hC : C < 2) :
+  ∃ B,
+    0 < B ∧
+      M < B ∧
+        ∃ a b,
+          a < b ∧
+            Set.Icc a b ⊆ Shapiro.window ∧
+              C <
+                ↑(Shapiro.zerosOn (Shapiro.f B) (Set.Icc a b)).ncard - B / Real.pi * Shapiro.clippedLength (Set.Icc a b)
+Shapiro.distribution_bound {B : ℝ} (hB : 0 < B) {J : Set ℝ} (hJ : J.OrdConnected) :
+  |↑(Shapiro.zerosOn (Shapiro.f B) J).ncard / ↑(Shapiro.zerosOn (Shapiro.f B) Set.univ).ncard -
+        Shapiro.clippedLength J / (2 * Real.log (1 + √2))| ≤
+    5 * Real.pi / (2 * Real.log (1 + √2)) / B
+Shapiro.distribution_bound_mult {B : ℝ} (hB : 0 < B) {J : Set ℝ} (hJ : J.OrdConnected) :
+  |↑(Shapiro.Zstar B J) / ↑(Shapiro.Zstar B Set.univ) - Shapiro.clippedLength J / (2 * Real.log (1 + √2))| ≤
+    5 * Real.pi / (2 * Real.log (1 + √2)) / B
+Shapiro.spectralLength_bounds (B : ℝ) :
+  3 * B ≤ Shapiro.spectralLength B ∧ Shapiro.spectralLength B ≤ 6 + 3 * √(1 + B ^ 2)
+Shapiro.zero_spectral_limit :
+  Filter.Tendsto
+    (fun B => ↑(Shapiro.zerosOn (Shapiro.f B) Set.univ).ncard / (Shapiro.spectralLength B * (Shapiro.leastRealGap B)⁻¹))
+    Filter.atTop (nhds (2 * Real.log (1 + √2) / (3 * Real.pi)))
+Shapiro.zero_spectral_limit_mult :
+  Filter.Tendsto (fun B => ↑(Shapiro.Zstar B Set.univ) / (Shapiro.spectralLength B * (Shapiro.leastRealGap B)⁻¹))
+    Filter.atTop (nhds (2 * Real.log (1 + √2) / (3 * Real.pi)))
+Shapiro.Lattice.sampling_recurrence {m : ℕ} {a : Fin m → ℂ} {p : Fin m → Polynomial ℂ}
+  (hr : Function.Injective fun i => (a i).re) (hp : ∃ i, p i ≠ 0) (b : ℝ) {t : ℝ} (ht : 0 < t) :
+  Shapiro.Lattice.sampled a p b t ≠ 0 ∧
+    ∃ l,
+      l.length ≤ ∑ i, ((p i).natDegree + 1) ∧
+        Shapiro.Lattice.Nondegenerate l ∧ Shapiro.Lattice.factors l (Shapiro.Lattice.sampled a p b t) = 0
+Shapiro.Lattice.grid_zero_bound (hSchmidt : Shapiro.Lattice.SchmidtBound) (k : ℕ) :
+  ∃ M,
+    ∀ (r : ℕ) (a : Fin r → ℂ) (p : Fin r → Polynomial ℂ),
+      (Function.Injective fun i => (a i).re) →
+        (∃ i, p i ≠ 0) →
+          ∑ i, ((p i).natDegree + 1) ≤ k →
+            ∀ (b t : ℝ),
+              0 < t →
+                have J := Set.range fun n => b + ↑n * t;
+                {x | x ∈ J ∧ Shapiro.Lattice.exponentialPolynomial a p x = 0}.Finite ∧
+                  {x | x ∈ J ∧ Shapiro.Lattice.exponentialPolynomial a p x = 0}.ncard ≤ M
+Shapiro.M_one : Shapiro.SharpOrderBound 1 0
+Shapiro.M_two : Shapiro.SharpOrderBound 2 1
+'Shapiro.Opening.pair_unperturbed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Opening.pair_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Opening.pair_perturbed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.exponential_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.root_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.root_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.real_part_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.branch_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.four_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.four_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.many_G_zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.trial_five_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Construction.trial_exact_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.five_term_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.explicit_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.no_uniform_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.shapiro_conjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.rootOrder_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.interval_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.sharp_error_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.distribution_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.distribution_bound_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.spectralLength_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.zero_spectral_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.zero_spectral_limit_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Lattice.sampling_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Lattice.grid_zero_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.M_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.M_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT PASS. Checked 307 declarations in Shapiro. Axioms: [propext, Classical.choice, Quot.sound].
+LEAN EXIT 0  ShapiroRevised.lean

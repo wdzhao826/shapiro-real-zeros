@@ -1,0 +1,265 @@
+% UTF-8. Compile twice with XeLaTeX, or use Tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=25mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[BoldFont=SimHei,ItalicFont=KaiTi]{SimSun}
+  \setCJKsansfont{SimHei}
+}{
+  \setCJKmainfont[BoldFont=FandolHei-Regular.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}
+  \setCJKsansfont{FandolHei-Regular.otf}
+}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{24,64,101}
+\definecolor{muted}{RGB}{83,89,95}
+\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=ink,urlcolor=ink,
+pdftitle={指数多项式的实零点——Boris Shapiro 猜想的一个五项反例},
+pdfsubject={实部互异的指数和与实零点数的一致上界}]{hyperref}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\e}{\mathrm e}
+\newcommand{\len}{\mathcal L}
+\newcommand{\finish}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\sect}[1]{\par\refstepcounter{section}\pdfbookmark[1]{\thesection\space #1}{sec\thesection}\noindent{\large\bfseries\thesection\quad #1}\par\nobreak\vspace{5pt}\nobreak}
+\newcounter{result}
+\newcommand{\result}[1]{\refstepcounter{result}\lead{定理\,\theresult}\label{#1}}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\baselinestretch}{1.17}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1.8pt}
+\setlength{\emergencystretch}{1.5em}
+\pagestyle{myheadings}
+\markright{\normalfont\small\color{muted}指数多项式的实零点\hfill Boris Shapiro 猜想的一个五项反例\hspace{2em}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\begin{center}
+{\LARGE\bfseries 指数多项式的实零点\par}
+\vspace{4pt}
+{\large Boris Shapiro 猜想的一个五项反例\par}
+\vspace{5pt}
+{\small\color{muted}中文修订稿\quad 2026 年 12 月 17 日\par}
+\end{center}
+\vspace{2pt}
+
+\begingroup\small
+\leftskip=1.6em\rightskip=1.6em
+\noindent\textbf{摘要}\quad
+Boris Shapiro 问，若一个线性微分方程的系数均为复常数，且不同特征根的实部互异，能否仅由方程的阶数给出非零解的实零点数上界？本文给出一个五阶反例。对任意正整数 $N$，只须改变五项指数和中各指数的虚部，就能使它在 $[0,\pi/5]$ 上恰有 $N$ 个零点，且均为单零点。五个系数和各指数的实部均与 $N$ 无关。由这些零点的分布还可看出，Novikov 与 Shapiro 的估计对谱折线长度的线性依赖具有最优的增长阶。\par
+\endgroup
+
+\medskip
+\sect{实部互异的条件}
+设 $B>0$。函数 $\e^{\ii Bx}-\e^{-\ii Bx}$ 在 $(\pi/B)\Z$ 的每一点都为零。现在把第二个指数的实部从 $0$ 改为 $\varepsilon$。只要 $\varepsilon$ 是非零实数，无论多么小，实零点就只剩下原点。事实上，若实数 $x$ 满足
+\[
+       \e^{\ii Bx}=\e^{(\varepsilon-\ii B)x},
+\]
+则两边取模便得 $\e^{\varepsilon x}=1$，从而 $x=0$。
+
+项数增加以后，比较模长的办法在实轴两端仍然有效。设 $D=\mathrm d/\mathrm dx$，$p\in\C[t]$ 是 $k$ 次多项式，$k\ge1$。允许 $p$ 有重根，但要求不同根的实部两两不同。方程 $p(D)y=0$ 的任一非零解都可写成
+\begin{equation}\label{solution}
+ y(x)=\sum_{j=1}^s P_j(x)\e^{\lambda_j x},\qquad
+ \sum_{j=1}^s(\deg P_j+1)\le k,
+\end{equation}
+其中 $\lambda_j$ 是互不相同的特征根，$P_j$ 是非零复系数多项式。当 $x\to+\infty$ 时，实部最大的那一项占优。当 $x\to-\infty$ 时，实部最小的那一项占优。实零点因而局限在一个有界区间内，由解析性知其个数有限。这里实零点指满足 $y(x)=0$ 的实数 $x$，即实部与虚部须同时为零。
+
+上述论证给出的区间依赖于具体的解。若只固定阶数 $k$，让方程和解都变化，实零点的个数是否仍有上界？记 $Z(y)$ 为 $y$ 的互异实零点数，令
+\[
+ M_k=\sup\big\{Z(y)\,\big|\, p(D)y=0,\ y\not\equiv0,\ \deg p=k,\ p\text{ 的不同根实部互异}\big\}.
+\]
+Boris Shapiro~\cite[问题~1]{BS} 问，对每个 $k$ 是否都有 $M_k<\infty$？Fröberg 与 Shapiro~\cite[问题~7]{FS} 先前已对式~\eqref{solution} 中各 $P_j$ 均为常数的情形提出了相应的问题。
+
+\result{main}
+存在固定的非零有理数 $c_j$ 和整数 $m_j$（$-2\le j\le2$），使得对每个正整数 $N$，取 $B=5N$ 时，指数和
+\[
+ f_B(x)=\sum_{j=-2}^{2} c_j\,\e^{(j+\ii m_jB)x}
+\]
+在 $[0,\pi/5]$ 上恰有 $N$ 个零点，且均为单零点。以 $f_B$ 为解的常系数齐次线性微分方程的最低阶数为五。因此，对每个 $k\ge5$ 都有 $M_k=\infty$。
+
+\smallskip
+开头的例子说明，即使对指数只作微小的扰动，单零点也可能离开实轴。下面先构造一个反复变号的实因子，再选择另一个因子，使乘积展开后不再有实部相同的指数。
+
+\vfill
+\noindent\rule{0.28\linewidth}{0.35pt}\par
+{\footnotesize\noindent\textbf{研究方法与 AI 使用说明}\quad
+研究方向和具体问题由作者选定。OpenAI Codex（GPT-6）完成了构造与证明的推导、文献检索、论证复查及中英文稿的起草。Python 用于核对代数展开和若干计数实例。随稿的 \textsf{ShapiroRevised.lean} 在\href{https://github.com/wdzhao826/shapiro-real-zeros/tree/5028f763acdcf0ced540f8100ead44b5fc5fb83f}{原 Lean 4 项目}的基础上补充了两项例子和四项、五项构造的比较。定理~\ref{main}、定理~\ref{count} 和谱长比极限均已形式化。第 4 节分别引用文献~\cite{NS,Sch} 的谱长上界和递推序列零项界。\par}
+
+\newpage
+\sect{五项反例是怎样构造的}
+令 $X=\e^x$，$Y=\e^{\ii Bx}$，其中 $B>0$。单项式 $X^jY^m$ 所对应的指数为 $j+\ii mB$。因此，合并同类项后，指数的实部互异当且仅当对每个 $j$ 至多保留一个形如 $X^jY^m$ 的单项式。
+
+先取实因子
+\[
+ G_c=Y+Y^{-1}-X^{-1}-cX
+     =2\cos(Bx)-\e^{-x}-c\,\e^x,\qquad c>0.
+\]
+当 $0<c<1$ 时，$\e^{-x}+c\,\e^x$ 在原点处小于 $2$，因而在原点附近某个与 $B$ 无关的区间上也小于 $2$。在这段区间内，$G_c$ 在余弦的波峰处为正，在波谷处为负。只要增大 $B$，便能得到任意多个实零点。困难在于 $Y$ 和 $Y^{-1}$ 的指数实部都是零。
+
+先乘以 $Y$，这两项就变成 $Y^2$ 和 $1$。要留下 $Y^2$，就得消去常数项 $1$。为此可以让 $X$ 和 $X^{-1}$ 相乘。在乘子中加入 $X^{-1}$ 还有一个好处，它恰好消去 $-X^{-1}Y$。将乘子中 $X$ 的系数暂记为 $d$，展开得
+\begin{equation}\label{trial}
+\begin{aligned}
+ G_c(Y+X^{-1}+dX)
+ &=Y^2+(1-c-d)+X^{-1}Y^{-1}-X^{-2}\\
+ &\quad+X\big((d-c)Y+dY^{-1}\big)-cdX^2 .
+\end{aligned}
+\end{equation}
+常数项必须为零，而 $XY$ 与 $XY^{-1}$ 至多保留一项。于是
+\[
+ c+d=1,\qquad d(d-c)=0.
+\]
+在式~\eqref{trial} 的乘积中，满足要求的选择只有两种。
+
+\lead{四项}
+若 $d=0$，则 $c=1$。展开式中四项的指数实部已经互异，可是
+\[
+ 2\cos(Bx)\le2\le\e^{-x}+\e^x.
+\]
+两个不等号只在原点同时取等号。乘子 $Y+X^{-1}$ 在实轴上也不为零，因为若它为零，取模得 $X=1$，此时 $Y=1$。又 $G_1'(0)=0$，$G_1''(0)=-2(B^2+1)$，故乘积只有原点这一个二重零点。
+
+\lead{五项}
+另一种选择是 $c=d=1/2$。令 $T(x)=\e^{-x}+\tfrac12\e^x$，则
+\begin{equation}\label{product}
+\begin{aligned}
+ f_B(x)&=\big(2\cos(Bx)-T(x)\big)\big(\e^{\ii Bx}+T(x)\big)\\
+       &=\e^{2\ii Bx}+\e^{(-1-\ii B)x}+\tfrac12\e^{(1-\ii B)x}
+          -\e^{-2x}-\tfrac14\e^{2x}.
+\end{aligned}
+\end{equation}
+末项的系数 $-1/4$ 正是式~\eqref{trial} 中的 $-cd$。与四项的情形相比，现在 $T(0)=3/2<2$。另一方面，$T(x)\ge\sqrt2$，故第二个因子的模至少为 $\sqrt2-1$。于是 $f_B$ 的实零点与 $g_B(x)=2\cos(Bx)-T(x)$ 的实零点完全相同，重数也相同。
+
+\lead{定理~\ref{main} 的证明}
+由凸性和 $T(0)=T(\log2)=3/2$ 知，$T$ 在 $[0,\log2]$ 上不超过 $3/2$。由于 $\pi/5<\log2$，取 $B=5N$ 时，区间 $[0,\pi/5]$ 恰好容纳 $N$ 个半周期。各分点 $x_j=j\pi/B$（$0\le j\le N$）处的 $g_B(x_j)$ 正负交替，故每个半周期内至少有一个零点。
+
+要证唯一性，只需看余弦为正的那一段。记峰点为 $x_*$，沿该半周期从峰点走向余弦零点，令 $u(s)=g_B(x_*\pm s)$，其中 $s$ 为走过的距离。于是 $u(0)>0$，且
+\[
+ u''(s)=-2B^2\cos(Bs)-T(x_*\pm s)<0,\qquad 0\le s\le \pi/(2B).
+\]
+若 $u(r)=0$，由凹性得 $u'(r)\le -u(0)/r<0$。此后导数继续减小，故零点唯一且为单零点。
+
+式~\eqref{product} 中五个指数互异，对应的指数函数线性无关。这一点可由在原点取零至四阶导数所得的 Vandermonde 行列式看出。因此 $q(D)f_B=0$ 当且仅当 $q$ 在这五个指数处均为零，最低阶数恰为五。对 $k>5$，再添加 $3,\ldots,k-3$ 作为特征根即可。\finish
+
+\newpage
+\sect{实零点的分布}
+增大 $B$ 时，式~\eqref{product} 的实零点越来越多，但它们始终落在同一个有界区间内。事实上，令
+\[
+ a=\tfrac12\log 2,\qquad h=\log(1+\sqrt2),\qquad I=[a-h,a+h].
+\]
+由 $T(x)=\sqrt2\cosh(x-a)$ 知，$T(x)\le2$ 当且仅当 $x\in I$。在 $I$ 之外，$2\cos(Bx)$ 永远达不到 $T(x)$。在 $I$ 内部，每个余弦波峰的两侧则各有一个零点。
+
+相邻两峰相距 $2\pi/B$，每峰给出两个零点。因此，在 $I$ 内一段长为 $\ell$ 的区间上，预计有 $B\ell/\pi$ 个零点。为估计误差，只须弄清区间端点附近的零点和波峰可能相距多远。
+
+对任意实区间 $J$，记 $Z_B(J)$ 为 $f_B$ 在 $J$ 上互异实零点的个数，$Z_B^*(J)$ 为按重数计算的零点数。以 $|J|$ 表示区间的长度。
+
+\result{count}
+对任意 $B>0$ 及任意实区间 $J$，无论端点是否计入，均有
+\[
+ \frac{B}{\pi}|J\cap I|-\frac52
+ \ \le\ Z_B(J)\ \le\ Z_B^*(J)\
+ \le\ \frac{B}{\pi}|J\cap I|+\frac52 .
+\]
+
+\lead{证明}
+令 $P=2\pi/B$。余弦为正的各段为
+\[
+ H_m=(mP-P/4,mP+P/4),\qquad m\in\Z.
+\]
+因 $T>0$，每个实零点恰好属于一个 $H_m$。在 $H_m$ 上有 $g_B''<0$，故即使计重，$g_B$ 也至多有两个零点。若峰点 $mP$ 在 $I$ 内部，则 $g_B(mP)>0$，而 $g_B$ 在 $H_m$ 两端均为负，故峰点两侧各有一个单零点。对任一零点 $r\in H_m$，还有
+\begin{equation}\label{distance}
+  \cos(Br)=T(r)/2\ge1/\sqrt2,\qquad |r-mP|\le P/8.
+\end{equation}
+
+若 $J\cap I$ 为空，结论显然。否则记 $u=\inf(J\cap I)$，$v=\sup(J\cap I)$，$\ell=v-u$。由式~\eqref{distance}，$J$ 内每个零点所对应的峰点必在 $[u-P/8,v+P/8]$ 中。这个区间至多含有 $(\ell+P/4)/P+1$ 个峰点，每个峰点至多对应两个零点。因此
+\[
+ Z_B^*(J)\le 2\left(\frac{\ell+P/4}{P}+1\right)
+            =\frac{B\ell}{\pi}+\frac52 .
+\]
+
+反过来，开区间 $(u+P/8,v-P/8)$ 中的每个峰点都在 $I$ 内部，它的两个零点都落在 $(u,v)$ 中。若 $\ell>P/4$，则该开区间内至少有 $(\ell-P/4)/P-1$ 个峰点，故
+\[
+ Z_B(J)\ge 2\left(\frac{\ell-P/4}{P}-1\right)
+         =\frac{B\ell}{\pi}-\frac52 .
+\]
+若 $\ell\le P/4$，下界自动成立。\finish
+
+\lead{极限分布}
+先取 $J=\R$，再与一般区间上的估计相比，得到当 $B\to\infty$ 时
+\begin{equation}\label{density}
+ Z_B(\R)=\frac{2h}{\pi}B+O(1),\qquad
+ \frac{Z_B(J)}{Z_B(\R)}=\frac{|J\cap I|}{2h}+O(B^{-1}).
+\end{equation}
+第二式对 $J$ 一致，实零点在 $I$ 上渐近均匀分布。计重时两式依然成立。
+
+\lead{误差常数}
+定理~\ref{count} 中的 $5/2$ 不能换成任何小于 $2$ 的常数。取严格位于 $a+h$ 左侧且离它最近的峰点 $mP$。当 $B$ 充分大时，该点在 $I$ 内部。由式~\eqref{distance}，其两侧的零点 $r_-<r_+$ 均趋于 $a+h$。于是 $\cos(Br_\pm)\to1$，又 $|B(r_\pm-mP)|\le\pi/4$，故 $B(r_\pm-mP)\to0$。这样，$[r_-,r_+]$ 内恰有两个零点，主项 $B(r_+-r_-)/\pi$ 却趋于零。
+
+\smallskip
+式~\eqref{density} 表明，实零点数随 $B$ 线性增长。回看式~\eqref{product}，五个指数的实部始终不变，虚部的跨度却也在随 $B$ 线性增长。已有的零点估计能否反映这种联系？
+
+\newpage
+\sect{哪些上界仍然成立}
+定理~\ref{main} 否定了 Shapiro 手稿~\cite{Note} 中的猜想 4 和 10。该手稿的定理 7 以 Schanuel 猜想为前提，还对零点集另加了正则性条件。Novikov 与 Shapiro 的另一份手稿~\cite[定理~2]{NSdraft} 断言，只要方程的每个非零解都只有有限多个实零点，就有仅依赖阶数的上界。由第 1 节知，本例中的方程满足这一前提，因而也否定了该断言的原表述。
+
+\lead{谱折线长度}
+设 $\Lambda$ 由 $k\ge2$ 个实部互异的单特征根组成。记 $\len(\Lambda)$ 为遍历这些根的最短折线长度，$\Theta$ 为相邻实部之间最小间距的倒数。在 Novikov 与 Shapiro 已发表的估计~\cite[命题~14，式~(7)]{NS} 中令条带半宽为零，所得非零解的实零点数上界为
+\[
+ (k-1)^2+\frac{2\log 3}{\pi}(k-1)\len(\Lambda)\Theta ,
+\]
+其中零点按重数计算。对式~\eqref{product} 的五个指数所成的集合 $\Lambda_B$，有 $\Theta=1$。这五个点的虚部跨度为 $3B$，故 $\len(\Lambda_B)\ge3B$。另一方面，折线
+\[
+ -1-\ii B\ \longrightarrow\ 1-\ii B\ \longrightarrow\ 2\
+ \longrightarrow\ -2\ \longrightarrow\ 2\ii B
+\]
+的长度为 $6+3\sqrt{1+B^2}$。故 $\len(\Lambda_B)=3B+O(1)$。由式~\eqref{density} 得
+\[
+ \lim_{B\to\infty}\frac{Z_B(\R)}{\len(\Lambda_B)\Theta}
+       =\frac{2\log(1+\sqrt2)}{3\pi}.
+\]
+可见，即使预先固定这五个实部，谱折线长度的线性增长阶也不能再降低。
+
+\lead{等距格点上的零点}
+原问题与线性递推序列的零项计数有关~\cite{FS,Note}。对任意 $b\in\R$ 和 $t>0$，式~\eqref{solution} 中的 $y$ 在 $b+t\Z$ 上至多有 $C_k$ 个互异零点，其中 $C_k$ 仅依赖于 $k$。事实上，
+\[
+ y(b+nt)=\sum_j \e^{\lambda_j b}P_j(b+nt)(\e^{t\lambda_j})^n,\qquad n\in\Z.
+\]
+设 $E$ 为前移算子。第 $j$ 项被 $(E-\e^{t\lambda_j})^{\deg P_j+1}$ 消去，故所得序列的阶数至多为 $k$。由实轴正端的占优性，序列不恒为零。又各底数的模互异，任意两个不同底数的商都不是单位根，故递推序列非退化。由 Schmidt 的推论~\cite[第~244 页]{Sch}，其零项个数不超过 $C_k$。
+
+无论步长多小，格点上的零点数都有同一个上界。若连同格点之间的零点一起计算，定理~\ref{main} 表明，仅在 $[0,\pi/5]$ 上，五阶方程就可以有任意多个零点。
+
+\lead{低阶情形}
+一阶方程的非零解没有零点。二阶方程若有两个不同的特征根，开篇的取模论证说明两个非零指数项至多相消一次。若特征根重合，非零解除去指数因子后是次数至多为一的多项式。取 $y''=0$ 的解 $y(x)=x$ 即达此界。因此
+\[
+ M_1=0,\qquad M_2=1,\qquad M_k=\infty\quad(k\ge5).
+\]
+四项计算只涉及式~\eqref{trial} 这族乘积。本文的构造尚不能判定 $M_3$ 和 $M_4$ 是否有限。
+
+\begingroup
+\makeatletter
+\renewcommand{\section}{\@ifstar{\zhrefs}{\zhrefs}}
+\newcommand{\zhrefs}[1]{\par\smallskip\noindent{\normalsize\bfseries #1}\par\nobreak}
+\makeatother
+\renewcommand{\baselinestretch}{1.01}\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0.8pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+\bibitem{FS} R. Fröberg and B. Shapiro, \emph{On Vandermonde varieties},
+Math. Scand. \textbf{119} (2016), 73--91. \href{https://arxiv.org/pdf/1302.1298v1}{预印本第 13 页}.
+\bibitem{NS} D. Novikov and B. Shapiro, \emph{On global non-oscillation of linear ordinary differential equations with polynomial coefficients},
+J. Differential Equations \textbf{261} (2016), 3800--3814. \href{https://staff.math.su.se/shapiro/Articles/Non-oscillation.pdf}{作者版第 6 页}.
+\bibitem{Sch} W. M. Schmidt, \href{https://projecteuclid.org/journals/acta-mathematica/volume-182/issue-2/The-zero-multiplicity-of-linear-recurrence-sequences/10.1007/BF02392575.pdf}{\emph{The zero multiplicity of linear recurrence sequences}},
+Acta Math. \textbf{182} (1999), 243--282.
+\bibitem{BS} B. Shapiro, \emph{Problems around polynomials: the good, the bad and the ugly\ldots},
+Arnold Math. J. \textbf{1} (2015), 91--99. \href{https://arxiv.org/pdf/1503.05295}{预印本第 2 页}.
+\bibitem{Note} B. Shapiro, \href{https://staff.math.su.se/shapiro/Articles/RealRoots.pdf}{\emph{A note on real zeros of exponential polynomials}},
+手稿，第 2--4 页.
+\bibitem{NSdraft} D. Novikov and B. Shapiro, \href{https://staff.math.su.se/shapiro/Articles/RealZerosExpSums.pdf}{\emph{Counting real zeros of exponential sums}},
+未刊手稿，第 2 页.
+\end{thebibliography}
+\endgroup
+\end{document}

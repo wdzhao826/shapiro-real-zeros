@@ -36,7 +36,7 @@
     <p class="intro">Can the order of a linear differential equation bound the number of real zeros of each nonzero solution? Even with constant coefficients and distinct real parts for the characteristic roots, the answer is <em>no</em> from order five onward.</p>
     <div class="links">
       <a class="paper" href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-real-zeros-EN.pdf">Read the paper <span>PDF ↓</span></a>
-      <a href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-real-zeros-ZH.pdf">中文论文 ↓</a>
+      <a href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-real-zeros-ZH.pdf">中文修订稿 ↓</a>
       <a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L761">Lean 4 theorem ↗</a>
     </div>
   </section>
@@ -74,6 +74,7 @@
     <div>
       <p>Lean 4.24.0 and Mathlib verify the counterexample and the failure of an order-only bound for every <i>k</i> ≥ 5 without additional mathematical hypotheses. This argument leaves orders three and four open.</p>
       <ul>
+        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroRevised.lean#L1051">Four or five terms ↗</a><code>real_part_classification</code></li>
         <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L165">Factorization ↗</a><code>factor</code></li>
         <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L361">Exact count ↗</a><code>exact_count</code></li>
         <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L715">Unboundedness ↗</a><code>no_uniform_bound</code></li>
@@ -83,7 +84,7 @@
   </section>
 </main>
 <footer class="shell">
-  <p>The methodology note on page 2 of the preprint describes the human contribution and the use of OpenAI Codex (GPT-6).</p>
+  <p>The methodology note on page 2 of the English paper and page 1 of the Chinese revision describes the human contribution and the use of OpenAI Codex (GPT-6).</p>
   <a href="https://github.com/wdzhao826/shapiro-real-zeros">wdzhao826/shapiro-real-zeros ↗</a>
 </footer>
 </body>

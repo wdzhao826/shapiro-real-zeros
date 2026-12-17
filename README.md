@@ -1,6 +1,6 @@
 # A five-term counterexample to Shapiro’s conjecture on real zeros of exponential polynomials
 
-[**English paper**](Shapiro-real-zeros-EN.pdf) · [**中文论文**](Shapiro-real-zeros-ZH.pdf) · [Interactive figure](https://wdzhao826.github.io/shapiro-real-zeros/) · [中文验证说明](README.zh-CN.md) · [Lean theorem](ShapiroCore.lean#L761)
+[**English paper**](Shapiro-real-zeros-EN.pdf) · [**中文修订稿**](Shapiro-real-zeros-ZH.pdf) · [Interactive figure](https://wdzhao826.github.io/shapiro-real-zeros/) · [中文验证说明](README.zh-CN.md) · [Lean theorem](ShapiroCore.lean#L761)
 
 Can the order of a constant-coefficient linear differential equation bound the number of real zeros of every nonzero solution if distinct characteristic roots have distinct real parts? [Boris Shapiro asked this question in 2015](https://arxiv.org/pdf/1503.05295#page=2).
 
@@ -22,12 +22,19 @@ $$
 
 preserves the zeros of an oscillating real function because $T(x)\ge\sqrt2>1$. The terms with coincident real parts cancel in the expansion. On the fixed interval, $T(x)\le 3/2$, so the first factor changes sign between consecutive points $j\pi/B$ for $0\le j\le N$. Each of these half-periods contains exactly one simple zero.
 
-The five exponents are distinct and all five coefficients are nonzero. Thus the minimal annihilating operator has order five. Adjoining further distinct real characteristic roots realizes the same solution in each higher order. Proposition 2.1 also gives examples with exactly $s$ active terms for each $s\ge5$. The general cases of orders three and four are left open by this construction.
+The five exponents are distinct and all five coefficients are nonzero. Thus the minimal annihilating operator has order five. Adjoining further distinct real characteristic roots realizes the same solution in each higher order. Proposition 2.1 in the English paper also gives examples with exactly $s$ active terms for each $s\ge5$. The general cases of orders three and four are left open by this construction.
+
+The [four-page Chinese revision](Shapiro-real-zeros-ZH.pdf) derives the coefficients by cancelling terms with repeated real parts. Within the product family of Section 2, exactly two parameter choices work. One gives four terms and only a double zero at the origin. The other gives the five-term counterexample above.
+
+[Download the Chinese revision with its Lean proof and log](Shapiro-ZH-20261217.zip) · [LaTeX source](Shapiro-real-zeros-ZH.tex) · [Verification notes in Chinese](Verification.zh-CN.md)
 
 ## Inspect the proofs
 
 | Result | Source |
 | --- | --- |
+| Parameter choices in Section 2 of the Chinese revision | [Classification](ShapiroRevised.lean#L1051) and [term counts](ShapiroRevised.lean#L1164) |
+| The four-term and five-term products | [Double zero](ShapiroRevised.lean#L1139) and [identification with the original example](ShapiroRevised.lean#L2849) |
+| Interval count with and without multiplicity | [Theorem 2 of the revision](ShapiroRevised.lean#L2869) |
 | Factorization and preservation of zeros | [ShapiroCore.lean, line 165](ShapiroCore.lean#L165) |
 | Exact count, including simplicity | [Line 361](ShapiroCore.lean#L361) |
 | Minimal order five | [Line 696](ShapiroCore.lean#L696) |
@@ -46,22 +53,23 @@ lake exe cache get
 lake env lean -t0 -j4 -DwarningAsError=true ShapiroCore.lean
 ~~~
 
-For the extended standalone proof and the modular check, run
+For the Chinese revision, the extended standalone proof and the modular check, run
 
 ~~~sh
+lake env lean -t0 -j4 -DwarningAsError=true ShapiroRevised.lean
 lake env lean -t0 -j4 -DwarningAsError=true ShapiroAll.lean
 lake build Shapiro
 lake env lean -DwarningAsError=true Audit.lean
 ~~~
 
-Each audit should print **AUDIT PASS** and exit with code 0. The two standalone files include overlapping declarations. Compile them separately.
+Each audit should print **AUDIT PASS** and exit with code 0. The three standalone files include overlapping declarations. Compile them separately.
 
 The audit checks the transitive axiom dependencies of declarations in the Shapiro namespace. The only permitted axioms are propext, Classical.choice and Quot.sound. The main counterexample and the failure of the uniform bound require **no external mathematical hypotheses**.
 
 Some extended theorems take explicit hypotheses. The upper bound in Corollary 4.2 uses StripBoundFive. The arithmetic results use LindemannWeierstrass and GelfondSchneider. The uniform lattice bound uses Lattice.SchmidtBound. These inputs are visible in the theorem statements. See the [audit](Audit.lean) and [extended proof log](verification/all.log).
 
-[Core log](verification/core.log) · [Modular audit](verification/modular.log) · [Lake build](verification/lake-build.log) · [SHA-256 checksums](SHA256SUMS.txt)
+[Revised proof log](verification/revised.log) · [Core log](verification/core.log) · [Modular audit](verification/modular.log) · [Lake build](verification/lake-build.log) · [SHA-256 checksums](SHA256SUMS.txt)
 
-## Manuscript
+## Manuscripts
 
-The English and Chinese manuscripts are dated 17 December 2026. Section 2 gives the elementary construction. Sections 3–6 cover interval counts, limiting distribution, spectral length, arithmetic properties and low orders. The methodology note on page 2 describes the human contribution and the use of OpenAI Codex (GPT-6).
+The [English paper](Shapiro-real-zeros-EN.pdf) and [original Chinese paper](Shapiro-real-zeros-ZH-original.pdf) are seven pages long. Their section numbers match the extended results above. The [Chinese revision](Shapiro-real-zeros-ZH.pdf) focuses on the construction, interval counts, spectral length, lattice sampling and low orders. The methodology note describes the human contribution and the use of OpenAI Codex (GPT-6) on page 1 of the revision and page 2 of the longer papers.

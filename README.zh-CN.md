@@ -1,6 +1,14 @@
 # Shapiro 指数多项式实零点问题的 Lean 4 形式化
 
-[中文论文](Shapiro-real-zeros-ZH.pdf) · [英文论文](Shapiro-real-zeros-EN.pdf) · [交互图与项目主页](https://wdzhao826.github.io/shapiro-real-zeros/zh.html) · [English](README.md)
+[**中文修订稿（4 页）**](Shapiro-real-zeros-ZH.pdf) · [英文论文（7 页）](Shapiro-real-zeros-EN.pdf) · [中文原稿（7 页）](Shapiro-real-zeros-ZH-original.pdf) · [交互图与项目主页](https://wdzhao826.github.io/shapiro-real-zeros/zh.html) · [English](README.md)
+
+## 中文修订稿
+
+为什么五项反例中会出现 $1/2$ 和 $-1/4$？第 2 节从一个带两个参数的乘积出发，推导消项条件。在这一族乘积中，恰有两组参数能使所有非零项的指数实部互异。四项的情形仅在原点有一个二重零点，五项的情形则允许在同一个区间内出现任意多个单零点。
+
+[下载修订稿与证明材料（ZIP）](Shapiro-ZH-20261217.zip) · [LaTeX 源文件](Shapiro-real-zeros-ZH.tex) · [修订版 Lean 源码](ShapiroRevised.lean) · [逐条核对说明](Verification.zh-CN.md) · [验证日志](verification/revised.log)
+
+修订版的 [参数分类](ShapiroRevised.lean#L1051)、[四项乘积的零点重数](ShapiroRevised.lean#L1139)、[五项乘积与原反例的等式](ShapiroRevised.lean#L2849) 和 [定理 2 的区间计数](ShapiroRevised.lean#L2869) 均可直接查看。文献中的一般谱长上界和 Schmidt 递推序列零项界未在项目内重证。两条主定理都不依赖这两个外部结果。
 
 本项目核验复系数常系数线性微分方程的实零点问题。解的自变量为实数，函数值为复数，零点要求整个复数值为零。不同特征根的实部互异。主反例所用的特征根还全部是单根。
 
@@ -9,12 +17,13 @@
 ## 从哪里读起
 
 - [ShapiroCore.lean](ShapiroCore.lean) 为 810 行的独立核心版。建议首先看第 761 行的 `explicit_counterexample`。这一定理展开了单根条件、方程、导数、区间及计数的全部量词。
-- [ShapiroAll.lean](ShapiroAll.lean) 为扩展单文件版，包含核心证明、各项加强及末尾的公理审计。两个单文件都只导入 Lean 和 Mathlib。单独编译任一个即可，不要在同一环境中同时导入两者。
+- [ShapiroRevised.lean](ShapiroRevised.lean) 对应四页中文修订稿，包含开篇的两项扰动例子、两组参数的分类与主定理的证明。
+- [ShapiroAll.lean](ShapiroAll.lean) 对应七页长稿，包含核心证明、各项加强及末尾的公理审计。三个单文件都只导入 Lean 和 Mathlib，含有同名声明，应分别编译。
 - [Shapiro/](Shapiro/) 包含 24 个分模块源文件。[Shapiro.lean](Shapiro.lean) 汇总模块，[Audit.lean](Audit.lean) 供工程方式核验。源码包不分发编译后的证明对象。
 
 ## 命题与证明
 
-核心版第 749 行给出正文式 (2) 的展开。对于每个正整数 N 取 B = 5N。实部固定为 0、−1、1、−2、2，五个系数固定为 1、1、1/2、−1、−1/4。区间 [0, π/5] 内全部实零点与 Fin N 一一对应，且各点的实变量复值导数均非零。
+核心版第 749 行给出修订稿式 (3) 的展开，对应长稿式 (2)。对于每个正整数 N 取 B = 5N。实部固定为 0、−1、1、−2、2，五个系数固定为 1、1、1/2、−1、−1/4。区间 [0, π/5] 内全部实零点与 Fin N 一一对应，且各点的实变量复值导数均非零。
 
 | 在命名空间 Shapiro 内的名称 | 检验内容 |
 | --- | --- |
@@ -37,6 +46,7 @@
 在项目根目录用 PowerShell 分别运行以下命令。脚本优先查找 D 盘已有的独立工具链和 Mathlib 缓存。首次使用建议先按下一节的命令准备 Lake 环境。
 
 ```powershell
+.\Verify.ps1 -Mode Revised
 .\Verify.ps1 -Mode Core
 .\Verify.ps1 -Mode All
 ```
@@ -49,6 +59,7 @@
 
 ```sh
 lake exe cache get
+lake env lean -t0 -j4 -DwarningAsError=true ShapiroRevised.lean
 lake env lean -t0 -j4 -DwarningAsError=true ShapiroCore.lean
 lake env lean -t0 -j4 -DwarningAsError=true ShapiroAll.lean
 ```
@@ -60,9 +71,11 @@ lake build Shapiro
 lake env lean -DwarningAsError=true Audit.lean
 ```
 
-请以进程退出码 0 和最后的 `AUDIT PASS` 共同判定成功。两个单文件均用 `-t0` 编译，并将警告视作错误。核验模块使用 Lean 的 `CollectAxioms` 遍历命名空间下声明所依赖的公理，仅允许 `propext`、`Classical.choice`、`Quot.sound`。另外用 `#print axioms` 单列主要定理。显式前提是定理类型的一部分，不能用公理清单代替检查定理类型。
+请以进程退出码 0 和最后的 `AUDIT PASS` 共同判定成功。三个单文件均用 `-t0` 编译，并将警告视作错误。核验模块使用 Lean 的 `CollectAxioms` 遍历命名空间下声明所依赖的公理，仅允许 `propext`、`Classical.choice`、`Quot.sound`。另外用 `#print axioms` 单列主要定理。显式前提是定理类型的一部分，不能用公理清单代替检查定理类型。
 
 ## 扩展版覆盖范围
+
+本节和下节的公式、定理编号沿用七页长稿。四页修订稿另有[逐条核对说明](Verification.zh-CN.md)。
 
 | 论文位置 | Lean 声明 | 已核验的内容 |
 | --- | --- | --- |
@@ -91,6 +104,6 @@ lake env lean -DwarningAsError=true Audit.lean
 
 ## 可复查的构建记录
 
-[核心版日志](verification/core.log)、[扩展版日志](verification/all.log)、[Lake 构建记录](verification/lake-build.log) 和 [模块审计](verification/modular.log) 来自本机实际运行。分模块复核使用 Lake 的本地路径覆盖，指向已核对版本的依赖源码和缓存，源码包中的清单仍指向正式的 Git 依赖。单文件复核的搜索路径仅含标准库和外部依赖。三次审计的声明数可能不同，因为模块边界影响 Lean 自动生成的辅助声明。声明数没有用作定理计数。
+[修订版日志](verification/revised.log)、[核心版日志](verification/core.log)、[扩展版日志](verification/all.log)、[Lake 构建记录](verification/lake-build.log) 和 [模块审计](verification/modular.log) 来自本机实际运行。分模块复核使用 Lake 的本地路径覆盖，指向已核对版本的依赖源码和缓存，源码包中的清单仍指向正式的 Git 依赖。单文件复核的搜索路径仅含标准库和外部依赖。各版本覆盖范围和辅助声明不同，声明数不等于定理数。
 
 [SHA256SUMS.txt](SHA256SUMS.txt) 列出除校验表自身外各文件的 SHA-256。换行符变化也会改变摘要。校验表仅用于比较文件是否一致，数学核验以 Lean 检查为准。

@@ -35,9 +35,9 @@
     <h1>Shapiro 指数多项式实零点猜想的一个五项反例</h1>
     <p class="intro">若常系数线性微分方程的不同特征根有两两不同的实部，能否仅凭方程阶数限制非零解的实零点数？对每个固定的阶数 <i>k</i> ≥ 5，答案都是否定的。</p>
     <div class="links">
-      <a class="paper" href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-real-zeros-ZH.pdf">阅读中文论文 <span>PDF ↓</span></a>
+      <a class="paper" href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-real-zeros-ZH.pdf">中文修订稿 · 4 页 <span>PDF ↓</span></a>
       <a href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-real-zeros-EN.pdf">English paper ↓</a>
-      <a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L761">Lean 4 主定理 ↗</a>
+      <a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroRevised.lean#L838">Lean 4 主定理 ↗</a>
     </div>
   </section>
   <figure>
@@ -66,6 +66,7 @@
       <p>给定正整数 <i>N</i>，取 <i>B</i> = 5<i>N</i>，令 <i>T</i>(<i>x</i>) = e<sup>−<i>x</i></sup> + ½e<sup><i>x</i></sup>。五项指数和可以分解为两个因子的乘积。</p>
       <p class="formula"><i>f</i><sub>B</sub>(<i>x</i>) = <span>(2 cos(<i>Bx</i>) − <i>T</i>(<i>x</i>))</span> <span>(e<sup><i>iBx</i></sup> + <i>T</i>(<i>x</i>)).</span></p>
       <p>由于 <i>T</i>(<i>x</i>) ≥ √2，第二个因子在实轴上处处非零。第一个因子在 [0, π/5] 上的每个半周期内恰有一个单零点。展开乘积后只剩五项，指数实部分别为 −2、−1、0、1、2。</p>
+      <p>为什么选 ½ 这个系数？修订稿第 2 节推导出两组消项方案。四项方案中，包络曲线只在原点与余弦曲线相切。五项方案把包络曲线在原点的高度从 2 降到 3/2，因而可以反复相交。</p>
       <a href="https://arxiv.org/pdf/1503.05295#page=2">Shapiro 的原问题（2015 年，问题 1） ↗</a>
     </div>
   </section>
@@ -74,16 +75,19 @@
     <div>
       <p>主反例及对每个 <i>k</i> ≥ 5 均不存在统一上界的证明已用 Lean 4.24.0 与 Mathlib 核验，没有额外数学前提。这个构造尚未判定一般三阶和四阶的情形。</p>
       <ul>
-        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L165">因式分解 ↗</a><code>factor</code></li>
-        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L361">精确计数 ↗</a><code>exact_count</code></li>
-        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroCore.lean#L715">无界性 ↗</a><code>no_uniform_bound</code></li>
+        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroRevised.lean#L1051">消项与参数分类 ↗</a><code>real_part_classification</code></li>
+        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroRevised.lean#L1139">四项乘积的二重零点 ↗</a><code>four_order</code></li>
+        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroRevised.lean#L2855">五项乘积的精确计数 ↗</a><code>trial_exact_count</code></li>
+        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroRevised.lean#L792">无界性 ↗</a><code>no_uniform_bound</code></li>
+        <li><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/ShapiroRevised.lean#L2869">区间计数 ↗</a><code>interval_chain</code></li>
       </ul>
-      <a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/README.zh-CN.md">核验说明与扩展结论的外部前提 ↗</a>
+      <p><a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/Verification.zh-CN.md">逐条核对说明 ↗</a> · <a href="https://github.com/wdzhao826/shapiro-real-zeros/blob/main/verification/revised.log">验证日志 ↗</a></p>
+      <p><a href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-ZH-20261217.zip">下载修订稿、LaTeX 与 Lean 证明（ZIP）↓</a> · <a href="https://github.com/wdzhao826/shapiro-real-zeros/raw/refs/heads/main/Shapiro-real-zeros-ZH-original.pdf">七页中文原稿 ↓</a></p>
     </div>
   </section>
 </main>
 <footer class="shell">
-  <p>预印本第 2 页说明了人类参与者的贡献与 OpenAI Codex（GPT-6）的使用情况。</p>
+  <p>中文修订稿第 1 页和长稿第 2 页说明了作者的贡献与 OpenAI Codex（GPT-6）的使用情况。</p>
   <a href="https://github.com/wdzhao826/shapiro-real-zeros">wdzhao826/shapiro-real-zeros ↗</a>
 </footer>
 </body>
