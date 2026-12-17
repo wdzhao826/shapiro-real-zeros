@@ -1,0 +1,155 @@
+Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+def Shapiro.UniformBound : ℕ → Prop :=
+fun k =>
+  ∃ M,
+    ∀ (p : Polynomial ℂ),
+      p.Monic →
+        p.natDegree = k →
+          Shapiro.admissible p →
+            ∀ (y : ℝ → ℂ),
+              ContDiff ℝ (↑k) y →
+                y ≠ 0 → (∀ (x : ℝ), Shapiro.ode p y x = 0) → {x | y x = 0}.Finite ∧ {x | y x = 0}.ncard ≤ M
+Shapiro.formula (B x : ℝ) :
+  Shapiro.f B x =
+    Complex.exp (2 * Complex.I * ↑B * ↑x) + Complex.exp ((-1 - Complex.I * ↑B) * ↑x) +
+          1 / 2 * Complex.exp ((1 - Complex.I * ↑B) * ↑x) -
+        Complex.exp (-2 * ↑x) -
+      1 / 4 * Complex.exp (2 * ↑x)
+Shapiro.explicit_counterexample (k N : ℕ) (hk : 5 ≤ k) (hN : 0 < N) :
+  ∃ p y z,
+    p.Monic ∧
+      p.natDegree = k ∧
+        p.roots.Nodup ∧
+          (∀ (a b : ℂ), Polynomial.eval a p = 0 → Polynomial.eval b p = 0 → a.re = b.re → a = b) ∧
+            ContDiff ℝ (↑⊤) y ∧
+              y 0 ≠ 0 ∧
+                (∀ (x : ℝ), ∑ j ∈ Finset.range (p.natDegree + 1), p.coeff j * iteratedDeriv j y x = 0) ∧
+                  Function.Injective z ∧
+                    (∀ (x : ℝ), 0 ≤ x ∧ x ≤ Real.pi / 5 ∧ y x = 0 ↔ ∃ i, z i = x) ∧ ∀ (i : Fin N), deriv y (z i) ≠ 0
+Shapiro.five_term_counterexample (N : ℕ) (hN : 0 < N) :
+  have B := 5 * ↑N;
+  Shapiro.f B 0 ≠ 0 ∧
+    ContDiff ℝ (↑⊤) (Shapiro.f B) ∧
+      (∃ p,
+          p.Monic ∧
+            p.natDegree = 5 ∧ p.roots.Nodup ∧ Shapiro.admissible p ∧ ∀ (x : ℝ), Shapiro.ode p (Shapiro.f B) x = 0) ∧
+        (∀ (p : Polynomial ℂ), p ≠ 0 → (∀ (x : ℝ), Shapiro.ode p (Shapiro.f B) x = 0) → 5 ≤ p.natDegree) ∧
+          (Shapiro.zerosOn (Shapiro.f B) Shapiro.segment).Finite ∧
+            (Shapiro.zerosOn (Shapiro.f B) Shapiro.segment).ncard = N ∧
+              ∀ x ∈ Shapiro.zerosOn (Shapiro.f B) Shapiro.segment, deriv (Shapiro.f B) x ≠ 0
+Shapiro.no_uniform_bound (k : ℕ) (hk : 5 ≤ k) : ¬Shapiro.UniformBound k
+Shapiro.shapiro_conjecture_false : ¬∀ (k : ℕ), 0 < k → Shapiro.UniformBound k
+Shapiro.exactly_s_terms (s : ℕ) (hs : 5 ≤ s) :
+  ∃ v,
+    (Function.Injective fun i => (v i).r) ∧
+      (∀ (i : Fin s), (v i).c ≠ 0) ∧
+        ∀ (N : ℕ),
+          ∃ B,
+            0 < B ∧
+              (∀ (i : Fin s), ∃ r m, (v i).freq ↑B = ↑r + Complex.I * ↑m) ∧
+                (Function.Injective fun i => ((v i).freq ↑B).re) ∧
+                  Shapiro.synth v (↑B) 0 ≠ 0 ∧
+                    ContDiff ℝ (↑⊤) (Shapiro.synth v ↑B) ∧
+                      (∃ p,
+                          p.Monic ∧
+                            p.natDegree = s ∧
+                              p.roots.Nodup ∧
+                                Shapiro.admissible p ∧ ∀ (x : ℝ), Shapiro.ode p (Shapiro.synth v ↑B) x = 0) ∧
+                        (∀ (p : Polynomial ℂ),
+                            p ≠ 0 → (∀ (x : ℝ), Shapiro.ode p (Shapiro.synth v ↑B) x = 0) → s ≤ p.natDegree) ∧
+                          ∃ z,
+                            Function.Injective z ∧
+                              ∀ (i : Fin N), z i ∈ Shapiro.zerosOn (Shapiro.synth v ↑B) Shapiro.segment
+Shapiro.interval_estimate_f {B : ℝ} (hB : 0 < B) {J : Set ℝ} (hJ : J.OrdConnected) :
+  (Shapiro.zerosOn (Shapiro.f B) J).Finite ∧
+    |↑(Shapiro.zerosOn (Shapiro.f B) J).ncard - B / Real.pi * Shapiro.clippedLength J| ≤ 5 / 2
+Shapiro.interval_estimate_mult {B : ℝ} (hB : 0 < B) {J : Set ℝ} (hJ : J.OrdConnected) :
+  (Shapiro.zerosOn (Shapiro.f B) J).ncard ≤ Shapiro.Zstar B J ∧
+    |↑(Shapiro.Zstar B J) - B / Real.pi * Shapiro.clippedLength J| ≤ 5 / 2
+Shapiro.sharp_error (C M : ℝ) (hC : C < 2) :
+  ∃ B,
+    0 < B ∧
+      M < B ∧ ∃ J, J.OrdConnected ∧ C < ↑(Shapiro.zerosOn (Shapiro.f B) J).ncard - B / Real.pi * Shapiro.clippedLength J
+Shapiro.zero_spectral_limit :
+  Filter.Tendsto
+    (fun B => ↑(Shapiro.zerosOn (Shapiro.f B) Set.univ).ncard / (Shapiro.spectralLength B * (Shapiro.leastRealGap B)⁻¹))
+    Filter.atTop (nhds (2 * Real.log (1 + √2) / (3 * Real.pi)))
+def Shapiro.StripBoundFive : Prop :=
+∀ (a c : Fin 5 → ℂ),
+  Shapiro.PrescribedFive a c →
+    (Shapiro.zerosOn (Shapiro.waveSum a c) Set.univ).Finite ∧
+      ↑(Shapiro.zerosOn (Shapiro.waveSum a c) Set.univ).ncard ≤
+        16 + 8 * Real.log 3 / Real.pi * Shapiro.spectralLengthOf a
+def Shapiro.LindemannWeierstrass : Prop :=
+∀ (n : ℕ) (a c : Fin n → ℂ),
+  Function.Injective a →
+    (∀ (i : Fin n), IsAlgebraic ℚ (a i)) →
+      (∀ (i : Fin n), IsAlgebraic ℚ (c i)) → ∑ i, c i * Complex.exp (a i) = 0 → ∀ (i : Fin n), c i = 0
+def Shapiro.GelfondSchneider : Prop :=
+∀ (z b : ℂ),
+  IsAlgebraic ℚ (Complex.exp z) →
+    Complex.exp z ≠ 1 → IsAlgebraic ℚ b → (∀ (q : ℚ), b ≠ ↑q) → Transcendental ℚ (Complex.exp (z * b))
+def Shapiro.Lattice.SchmidtBound : Prop :=
+∀ (k : ℕ),
+  ∃ M,
+    ∀ (l : List ℂ),
+      l.length ≤ k →
+        Shapiro.Lattice.Nondegenerate l →
+          ∀ (u : ℤ → ℂ), u ≠ 0 → Shapiro.Lattice.factors l u = 0 → {n | u n = 0}.Finite ∧ {n | u n = 0}.ncard ≤ M
+Shapiro.extremal_limits (hStrip : Shapiro.StripBoundFive) :
+  2 * Real.log (1 + √2) / (3 * Real.pi) ≤ Filter.liminf (fun L => Shapiro.extremalCount L / L) Filter.atTop ∧
+    Filter.liminf (fun L => Shapiro.extremalCount L / L) Filter.atTop ≤
+        Filter.limsup (fun L => Shapiro.extremalCount L / L) Filter.atTop ∧
+      Filter.limsup (fun L => Shapiro.extremalCount L / L) Filter.atTop ≤ 8 * Real.log 3 / Real.pi
+Shapiro.arithmetic_f (lw : Shapiro.LindemannWeierstrass) (gs : Shapiro.GelfondSchneider) {B x : ℝ} (hb : 0 < B)
+  (hB : IsAlgebraic ℚ B) (h : Shapiro.f B x = 0) :
+  Transcendental ℚ x ∧ Transcendental ℚ (Real.exp x) ∧ deriv (Shapiro.f B) x ≠ 0
+Shapiro.many_arithmetic (lw : Shapiro.LindemannWeierstrass) (gs : Shapiro.GelfondSchneider) (s : ℕ) (hs : 5 ≤ s) :
+  ∃ v,
+    (Function.Injective fun i => (v i).r) ∧
+      (∀ (i : Fin s), (v i).c ≠ 0) ∧
+        (∀ (N : ℕ),
+            ∃ k,
+              0 < k ∧
+                ∃ z, Function.Injective z ∧ ∀ (i : Fin N), z i ∈ Shapiro.zerosOn (Shapiro.synth v ↑k) Shapiro.segment) ∧
+          ∀ (B x : ℝ),
+            0 < B →
+              IsAlgebraic ℚ B →
+                Shapiro.synth v B x = 0 →
+                  Transcendental ℚ x ∧ Transcendental ℚ (Real.exp x) ∧ deriv (Shapiro.synth v B) x ≠ 0
+Shapiro.Lattice.grid_zero_bound (hSchmidt : Shapiro.Lattice.SchmidtBound) (k : ℕ) :
+  ∃ M,
+    ∀ (r : ℕ) (a : Fin r → ℂ) (p : Fin r → Polynomial ℂ),
+      (Function.Injective fun i => (a i).re) →
+        (∃ i, p i ≠ 0) →
+          ∑ i, ((p i).natDegree + 1) ≤ k →
+            ∀ (b t : ℝ),
+              0 < t →
+                have J := Set.range fun n => b + ↑n * t;
+                {x | x ∈ J ∧ Shapiro.Lattice.exponentialPolynomial a p x = 0}.Finite ∧
+                  {x | x ∈ J ∧ Shapiro.Lattice.exponentialPolynomial a p x = 0}.ncard ≤ M
+'Shapiro.explicit_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.five_term_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.no_uniform_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.shapiro_conjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.exactly_s_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.interval_estimate_f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.interval_estimate_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.rootOrder_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.sharp_error_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.distribution_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.distribution_limit_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.zero_spectral_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.zero_spectral_limit_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.extremal_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.arithmetic_f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.many_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Lattice.sampling_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.Lattice.grid_zero_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.third_order_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.third_order_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.two_term_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.M_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.M_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT PASS. Checked 454 declarations in Shapiro. Axioms: [propext, Classical.choice, Quot.sound].
+LEAN EXIT 0  ShapiroAll.lean

@@ -1,0 +1,47 @@
+Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+def Shapiro.UniformBound : ℕ → Prop :=
+fun k =>
+  ∃ M,
+    ∀ (p : Polynomial ℂ),
+      p.Monic →
+        p.natDegree = k →
+          Shapiro.admissible p →
+            ∀ (y : ℝ → ℂ),
+              ContDiff ℝ (↑k) y →
+                y ≠ 0 → (∀ (x : ℝ), Shapiro.ode p y x = 0) → {x | y x = 0}.Finite ∧ {x | y x = 0}.ncard ≤ M
+Shapiro.formula (B x : ℝ) :
+  Shapiro.f B x =
+    Complex.exp (2 * Complex.I * ↑B * ↑x) + Complex.exp ((-1 - Complex.I * ↑B) * ↑x) +
+          1 / 2 * Complex.exp ((1 - Complex.I * ↑B) * ↑x) -
+        Complex.exp (-2 * ↑x) -
+      1 / 4 * Complex.exp (2 * ↑x)
+Shapiro.explicit_counterexample (k N : ℕ) (hk : 5 ≤ k) (hN : 0 < N) :
+  ∃ p y z,
+    p.Monic ∧
+      p.natDegree = k ∧
+        p.roots.Nodup ∧
+          (∀ (a b : ℂ), Polynomial.eval a p = 0 → Polynomial.eval b p = 0 → a.re = b.re → a = b) ∧
+            ContDiff ℝ (↑⊤) y ∧
+              y 0 ≠ 0 ∧
+                (∀ (x : ℝ), ∑ j ∈ Finset.range (p.natDegree + 1), p.coeff j * iteratedDeriv j y x = 0) ∧
+                  Function.Injective z ∧
+                    (∀ (x : ℝ), 0 ≤ x ∧ x ≤ Real.pi / 5 ∧ y x = 0 ↔ ∃ i, z i = x) ∧ ∀ (i : Fin N), deriv y (z i) ≠ 0
+Shapiro.five_term_counterexample (N : ℕ) (hN : 0 < N) :
+  have B := 5 * ↑N;
+  Shapiro.f B 0 ≠ 0 ∧
+    ContDiff ℝ (↑⊤) (Shapiro.f B) ∧
+      (∃ p,
+          p.Monic ∧
+            p.natDegree = 5 ∧ p.roots.Nodup ∧ Shapiro.admissible p ∧ ∀ (x : ℝ), Shapiro.ode p (Shapiro.f B) x = 0) ∧
+        (∀ (p : Polynomial ℂ), p ≠ 0 → (∀ (x : ℝ), Shapiro.ode p (Shapiro.f B) x = 0) → 5 ≤ p.natDegree) ∧
+          (Shapiro.zerosOn (Shapiro.f B) Shapiro.segment).Finite ∧
+            (Shapiro.zerosOn (Shapiro.f B) Shapiro.segment).ncard = N ∧
+              ∀ x ∈ Shapiro.zerosOn (Shapiro.f B) Shapiro.segment, deriv (Shapiro.f B) x ≠ 0
+Shapiro.no_uniform_bound (k : ℕ) (hk : 5 ≤ k) : ¬Shapiro.UniformBound k
+Shapiro.shapiro_conjecture_false : ¬∀ (k : ℕ), 0 < k → Shapiro.UniformBound k
+'Shapiro.explicit_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.five_term_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.no_uniform_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shapiro.shapiro_conjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT PASS. Checked 92 declarations in Shapiro. Axioms: [propext, Classical.choice, Quot.sound].
+LEAN EXIT 0  ShapiroCore.lean
